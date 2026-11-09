@@ -13,7 +13,7 @@ for(let j=0;j<65;j++)for(let i=0;i<99;i++){
 }
 
 /*
- * رَقيم — بطاقة المقتنى الأرشيفية (v2) متصلة بـ Supabase
+ * رَقيم — عرض بطاقة المقتنى المحسَّن (v3) متصل بـ Supabase
  * يُستبدَل بها ملف archive.js القديم مع الاحتفاظ بملف index.html الحالي.
  * بيانات الاتصال العامة فقط، لا تضعي هنا secret/service_role.
  * عنوان Supabase ومفتاح Publishable مضبوطَان. لا تضعي أي مفتاح secret/service_role هنا.
@@ -36,6 +36,7 @@ const groupFields = [['title','اسم المجموعة'], ['owner','اسم ما�
 const pieceFields = [['title','اسم القطعة'], ['number','الرقم الأرشيفي']];
 let client = null, user = null, active = null, editing = null, renderedVersion = 0;
 let authPanel, authMessage, authForm, authMode = 'login', toolbar;
+let archiveView = null, archiveReturnFocus = null;
 
 function installStyles(){
   const css = document.createElement('style');
@@ -65,6 +66,53 @@ function installStyles(){
     #fields .raqeem-field-wide{grid-column:1/-1}
     #fields .raqeem-fields-hint{font-size:12px;color:#65605f;margin-top:8px}
     #list img{max-width:100%;max-height:280px;object-fit:contain}
+    /* رَقيم v3: شاشة مستقلة لقراءة بطاقة المقتنى، دون تغيير الهوية النهائية */
+    #raqeem-record-page{position:fixed;inset:0;z-index:5000;overflow-y:auto;background:#f8f5ec;color:#352e27;direction:rtl;overscroll-behavior:contain}
+    #raqeem-record-page *{box-sizing:border-box}
+    #raqeem-record-page .rq-record-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#faf7f1;border-bottom:1px solid #d8cbb8;padding:14px clamp(16px,4vw,56px)}
+    #raqeem-record-page .rq-record-path{font-size:13px;color:#665e53;overflow-wrap:anywhere}
+    #raqeem-record-page .rq-record-actions{display:flex;flex-wrap:wrap;gap:8px}
+    #raqeem-record-page button{cursor:pointer;border-radius:5px;font:inherit;padding:8px 15px}
+    #raqeem-record-page .rq-outline{background:transparent;border:1px solid #9c8890;color:#642c3c}
+    #raqeem-record-page .rq-record-body{max-width:1350px;margin:0 auto;padding:clamp(18px,3vw,46px) clamp(16px,4vw,52px) 70px}
+    #raqeem-record-page .rq-record-intro{margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid #d8cbb8}
+    #raqeem-record-page .rq-record-eyebrow{font-size:13px;color:#7b4a55;margin:0 0 8px}
+    #raqeem-record-page .rq-record-intro h1{font-size:clamp(28px,3.3vw,45px);line-height:1.4;font-weight:600;margin:0 0 14px}
+    #raqeem-record-page .rq-record-meta{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+    #raqeem-record-page .rq-record-tag{display:inline-block;border:1px solid #d6cabc;padding:3px 11px;border-radius:100px;font-size:13px;background:#fffaf2;color:#5e514b}
+    #raqeem-record-page .rq-record-note{font-size:13px;color:#71675e;margin:0}
+    #raqeem-record-page .rq-record-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.9fr);gap:clamp(16px,3vw,42px);align-items:start}
+    #raqeem-record-page .rq-record-sections{min-width:0;display:grid;gap:12px}
+    #raqeem-record-page .rq-record-section{border:1px solid #d5c9b7;background:#fffaf2;border-radius:9px;overflow:hidden;scroll-margin:90px}
+    #raqeem-record-page .rq-record-section summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 18px;color:#542c3a;font-weight:700;cursor:pointer;list-style:none}
+    #raqeem-record-page .rq-record-section summary::-webkit-details-marker{display:none}
+    #raqeem-record-page .rq-record-section summary::after{content:'＋';font-weight:400;margin-right:auto}
+    #raqeem-record-page .rq-record-section[open] summary::after{content:'−'}
+    #raqeem-record-page .rq-record-count{font-size:12px;font-weight:400;color:#776a60;white-space:nowrap}
+    #raqeem-record-page .rq-record-section[open] summary{border-bottom:1px solid #e4dcd0}
+    #raqeem-record-page .rq-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;padding:4px 18px 18px}
+    #raqeem-record-page .rq-record-pair{min-width:0;padding:12px 0;border-bottom:1px solid #eee6dc}
+    #raqeem-record-page .rq-record-pair dt{color:#665d54;font-size:13px;font-weight:600;line-height:1.65}
+    #raqeem-record-page .rq-record-pair dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8}
+    #raqeem-record-page .rq-record-pair.rq-wide{grid-column:1/-1}
+    #raqeem-record-page .rq-record-empty{padding:13px 18px;color:#746a60;font-size:14px;margin:0}
+    #raqeem-record-page .rq-record-aside{min-width:0;position:sticky;top:100px;border:1px solid #d5c9b7;background:#f1e9dc;padding:14px;border-radius:9px}
+    #raqeem-record-page .rq-record-figure{display:grid;place-items:center;background:#e7dfd3;min-height:270px;border-radius:5px;overflow:hidden}
+    #raqeem-record-page .rq-record-main-image{max-width:100%;width:100%;height:auto;max-height:480px;object-fit:contain;display:block}
+    #raqeem-record-page .rq-record-placeholder{color:#6e6459;font-size:14px;padding:25px;text-align:center}
+    #raqeem-record-page .rq-record-caption{font-size:13px;color:#74665e;margin:12px 2px 4px;overflow-wrap:anywhere}
+    #raqeem-record-page .rq-record-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    #raqeem-record-page .rq-record-thumbs button{padding:3px;border:2px solid transparent;background:#fff;min-width:54px;min-height:54px}
+    #raqeem-record-page .rq-record-thumbs button[aria-pressed=true]{border-color:#742c40}
+    #raqeem-record-page .rq-record-thumbs img{width:54px;height:54px;display:block;object-fit:contain}
+    #raqeem-record-page :focus-visible{outline:3px solid #a85881;outline-offset:3px}
+    @media(max-width:780px){
+      #raqeem-record-page .rq-record-layout{grid-template-columns:minmax(0,1fr)}
+      #raqeem-record-page .rq-record-aside{position:static;order:-1}
+      #raqeem-record-page .rq-record-main-image{max-height:370px}
+      #raqeem-record-page .rq-record-grid{grid-template-columns:minmax(0,1fr)}
+      #raqeem-record-page .rq-record-top{align-items:flex-start}
+    }
   `;
   document.head.append(css);
 }
@@ -110,7 +158,7 @@ async function applyUser(next){
   user=next||null;
   authPanel.hidden=Boolean(user);toolbar.hidden=!user;
   $('#raqeem-user-email').textContent=user?.email||'';
-  if(!user){active=null;editing=null;$('#list').replaceChildren();return;}
+  if(!user){closeArchiveRecord();active=null;editing=null;$('#list').replaceChildren();return;}
   try{await render()}catch(err){$('#list').textContent='تعذر جلب بيانات الأرشيف: '+displayMessage(err);}
 }
 async function loadSupabase(){
@@ -245,33 +293,115 @@ async function listMediaForItems(ids){
   const byItem=new Map();for(const x of rows)if(!byItem.has(x.item_id))byItem.set(x.item_id,x);
   return byItem;
 }
-function showArchiveRecord(record){
-  const overlay=el('dialog');overlay.id='raqeem-catalog-view';overlay.dir='rtl';
-  overlay.style.width='min(850px,95vw)';overlay.style.maxHeight='90vh';overlay.style.overflowY='auto';
-  const title=el('h2',record.title);overlay.append(title);
-  if(record.number)overlay.append(el('p','الرقم الأرشيفي: '+record.number));
-  overlay.append(el('p','بطاقة مقتنى من رَقيم — عرض إدارة خاص، وليس نشرًا عامًا.'));
+function closeArchiveRecord(){
+  if(!archiveView)return;
+  archiveView.remove();archiveView=null;
+  for(const node of document.querySelectorAll('body > header, body > main, body > footer'))node.inert=false;
+  document.body.style.overflow='';
+  if(archiveReturnFocus?.isConnected)archiveReturnFocus.focus();
+  archiveReturnFocus=null;
+}
+async function showArchiveRecord(record){
+  closeArchiveRecord();
+  archiveReturnFocus=document.activeElement;
+  const page=el('section');page.id='raqeem-record-page';page.setAttribute('role','dialog');
+  page.setAttribute('aria-modal','true');page.setAttribute('aria-labelledby','raqeem-record-title');
+  page.tabIndex=-1;
+  const top=el('div');top.className='rq-record-top';
+  const trail=el('div','رَقيم / '+(active?.title||'المجموعة')+' / بطاقة المقتنى');trail.className='rq-record-path';
+  const controls=el('div');controls.className='rq-record-actions';
+  const back=action('→ العودة إلى المجموعة',closeArchiveRecord);back.className='rq-outline';
+  const edit=action('تعديل بيانات المقتنى',()=>{closeArchiveRecord();openForm(record)});
+  controls.append(back,edit);top.append(trail,controls);page.append(top);
+  const body=el('div');body.className='rq-record-body';
+  const intro=el('div');intro.className='rq-record-intro';
+  const eyebrow=el('p','بطاقة مقتنى أرشيفية · عرض إدارة');eyebrow.className='rq-record-eyebrow';intro.append(eyebrow);
+  const title=el('h1',record.title);title.id='raqeem-record-title';intro.append(title);
+  const meta=el('div');meta.className='rq-record-meta';
   const data=record.catalog_data||{};
-  let found=false;
-  for(const sec of RAQEEM_CATALOG_SPEC.sections){
+  const summary=[
+    ['الرقم الأرشيفي',record.number],
+    ['النوع',data.identity?.object_type],
+    ['المنطقة',data.context?.cultural_region],
+    ['الخامة',data.physical?.primary_material],
+    ['حالة البطاقة',record.catalog_status==='complete'?'مكتملة':'تحتاج استكمال']
+  ];
+  for(const [label,value] of summary){if(value!==null&&value!==undefined&&value!==''){
+    const tag=el('span',label+': '+value);tag.className='rq-record-tag';meta.append(tag);
+  }}
+  intro.append(meta);
+  const note=el('p','هذه معاينة داخل حساب الإدارة، وليست صفحة منشورة للجمهور.');note.className='rq-record-note';intro.append(note);
+  body.append(intro);
+  const layout=el('div');layout.className='rq-record-layout';
+  const sections=el('div');sections.className='rq-record-sections';
+  for(const [index,sec] of RAQEEM_CATALOG_SPEC.sections.entries()){
+    const details=el('details');details.className='rq-record-section';details.open=index===0;
+    const heading=el('summary');const label=el('span',sec.title);
     const values=sec.fields.map(f=>({field:f,value:data[sec.code]?.[f.key]}))
       .filter(x=>x.value!==null&&x.value!==undefined&&x.value!=='');
-    if(!values.length)continue;
-    found=true;
-    const section=el('section');section.style.marginBlock='20px';
-    section.append(el('h3',sec.title));
-    const dl=el('dl');dl.style.display='grid';dl.style.gridTemplateColumns='minmax(120px,180px) 1fr';dl.style.gap='8px 14px';
-    for(const {field,value} of values){
-      const dt=el('dt',field.label);dt.style.fontWeight='bold';
-      const dd=el('dd',String(value));dd.style.margin='0';dd.style.whiteSpace='pre-wrap';
-      dl.append(dt,dd);
+    const count=el('span',values.length+' من '+sec.fields.length+' حقول');count.className='rq-record-count';
+    heading.append(label,count);details.append(heading);
+    if(!values.length){const empty=el('p','لا توجد بيانات مسجّلة في هذا القسم بعد.');empty.className='rq-record-empty';details.append(empty);}
+    else{
+      const grid=el('dl');grid.className='rq-record-grid';
+      for(const {field,value} of values){
+        const pair=el('div');pair.className='rq-record-pair'+(field.type==='textarea'||String(value).length>105?' rq-wide':'');
+        pair.append(el('dt',field.label),el('dd',String(value)));grid.append(pair);
+      }
+      details.append(grid);
     }
-    section.append(dl);overlay.append(section);
+    sections.append(details);
   }
-  if(!found)overlay.append(el('p','لم تُعبّأ بيانات البطاقة الأرشيفية بعد.'));
-  const close=action('إغلاق',()=>overlay.close());overlay.append(close);
-  overlay.addEventListener('close',()=>overlay.remove(),{once:true});
-  document.body.append(overlay);overlay.showModal();
+  const aside=el('aside');aside.className='rq-record-aside';aside.setAttribute('aria-label','صور المقتنى');
+  const figure=el('div');figure.className='rq-record-figure';
+  const loading=el('div','جارٍ تحميل صور المقتنى...');loading.className='rq-record-placeholder';figure.append(loading);
+  const caption=el('p','صور المقتنى');caption.className='rq-record-caption';
+  const thumbs=el('div');thumbs.className='rq-record-thumbs';
+  aside.append(figure,caption,thumbs);layout.append(sections,aside);body.append(layout);page.append(body);
+  page.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();closeArchiveRecord();return;}
+    if(event.key==='Tab'){
+      const focusables=[...page.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex]:not([tabindex="-1"])')]
+        .filter(node=>node.getClientRects().length>0);
+      if(!focusables.length)return;
+      const first=focusables[0],last=focusables[focusables.length-1];
+      if(event.shiftKey&&(document.activeElement===first||document.activeElement===page)){
+        event.preventDefault();last.focus();
+      }else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    }
+  });
+  document.body.append(page);archiveView=page;
+  for(const node of document.querySelectorAll('body > header, body > main, body > footer'))node.inert=true;
+  document.body.style.overflow='hidden';
+  page.scrollTop=0;back.focus();
+  try{
+    const media=assertOk(await client.from('archive_media')
+      .select('storage_path,file_name').eq('item_id',record.id).eq('media_type','image')
+      .order('created_at',{ascending:true}).limit(40))||[];
+    if(archiveView!==page)return;
+    figure.replaceChildren();
+    if(!media.length){const placeholder=el('p','لا توجد صور مرفوعة لهذه القطعة.');placeholder.className='rq-record-placeholder';figure.append(placeholder);caption.textContent='يمكن إضافة الصور من تعديل القطعة.';return;}
+    const images=[];
+    for(const photo of media){
+      const result=await client.storage.from(RAQEEM_BUCKET).createSignedUrl(photo.storage_path,900);
+      if(archiveView!==page)return;
+      if(!result.error&&result.data?.signedUrl)images.push({url:result.data.signedUrl,name:photo.file_name||'صورة المقتنى'});
+    }
+    if(!images.length){const placeholder=el('p','تعذّر فتح الصور. تحققي من صلاحيات الوصول.');placeholder.className='rq-record-placeholder';figure.append(placeholder);return;}
+    const img=el('img');img.className='rq-record-main-image';figure.append(img);
+    const buttons=[];
+    const select=(index)=>{
+      img.src=images[index].url;img.alt=images[index].name||record.title;
+      caption.textContent=`الصورة ${index+1} من ${images.length} · ${images[index].name}`;
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    };
+    for(const [i,photo] of images.entries()){
+      const btn=action(' ',()=>select(i));btn.textContent='';btn.setAttribute('aria-label','عرض الصورة '+(i+1));
+      btn.setAttribute('aria-pressed','false');
+      const thumb=el('img');thumb.src=photo.url;thumb.alt='';thumb.loading='lazy';btn.append(thumb);thumbs.append(btn);buttons.push(btn);
+    }
+    select(0);
+  }catch(err){if(archiveView===page){figure.replaceChildren(el('p','تعذّر جلب الصور: '+displayMessage(err)));}}
 }
 
 async function render(){
@@ -299,7 +429,7 @@ async function render(){
     }
     const actions=el('div');actions.className='actions';
     if(!group)actions.append(action('فتح المجموعة',()=>{active=row;render().catch(showRenderError)}));
-    else actions.append(action('عرض بطاقة المقتنى',()=>showArchiveRecord(row)));
+    else actions.append(action('عرض بطاقة المقتنى',()=>showArchiveRecord(row).catch(showRenderError)));
     const edit=action(group?'تعديل القطعة':'تعديل المجموعة',()=>openForm(row));edit.className='ghost';actions.append(edit);card.append(actions);$('#list').append(card);
   }
 }

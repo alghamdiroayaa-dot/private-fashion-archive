@@ -367,8 +367,7 @@ async function renderBlog() {
   const wrap = $('#blogList');
   if (!wrap || !user) return;
   let posts = [];
-  try { posts = await getBlogPosts(); } catch (e) { wrap.textContent = 'تأكدي من إنشاء جدول blog_posts في Supabase.'; return; }
-  wrap.replaceChildren();
+try { posts = await getBlogPosts(); } catch (e) { console.error(e); wrap.textContent = ''; return; }  wrap.replaceChildren();
   if (!posts.length) {
     const empty = el('div', 'لا توجد مقالات مضافة بعد.');
     empty.className = 'blank';

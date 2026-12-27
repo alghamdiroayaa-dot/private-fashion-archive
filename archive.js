@@ -13,10 +13,10 @@ for(let j=0;j<65;j++)for(let i=0;i<99;i++){
 }
 
 /*
- * رَقيم — عرض بطاقة المقتنى المحسَّن (v3) متصل بـ Supabase
- * يُستبدَل بها ملف archive.js القديم مع الاحتفاظ بملف index.html الحالي.
- * بيانات الاتصال العامة فقط، لا تضعي هنا secret/service_role.
- * عنوان Supabase ومفتاح Publishable مضبوطَان. لا تضعي أي مفتاح secret/service_role هنا.
+- رَقيم — عرض بطاقة المقتنى المحسَّن (v3) متصل بـ Supabase
+- يُستبدَل بها ملف archive.js القديم مع الاحتفاظ بملف index.html الحالي.
+- بيانات الاتصال العامة فقط، لا تضعي هنا secret/service_role.
+- عنوان Supabase ومفتاح Publishable مضبوطَان. لا تضعي أي مفتاح secret/service_role هنا.
  */
 const RAQEEM_SUPABASE_URL = 'https://yaenncwqjcrayiiefcxi.supabase.co';
 const RAQEEM_PUBLISHABLE_KEY = 'sb_publishable_trfCXquk1bdQK3VWLJ0j6A_80nnLRCd';
@@ -82,20 +82,21 @@ function installStyles(){
     #raqeem-record-page .rq-record-tag{display:inline-block;border:1px solid #d6cabc;padding:3px 11px;border-radius:100px;font-size:13px;background:#fffaf2;color:#5e514b}
     #raqeem-record-page .rq-record-note{font-size:13px;color:#71675e;margin:0}
     #raqeem-record-page .rq-record-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.9fr);gap:clamp(16px,3vw,42px);align-items:start}
-    #raqeem-record-page .rq-record-sections{min-width:0;display:grid;gap:12px}
-    #raqeem-record-page .rq-record-section{border:1px solid #d5c9b7;background:#fffaf2;border-radius:9px;overflow:hidden;scroll-margin:90px}
-    #raqeem-record-page .rq-record-section summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 18px;color:#542c3a;font-weight:700;cursor:pointer;list-style:none}
+    #raqeem-record-page .rq-record-sections{min-width:0;display:grid;gap:12px;font-family:"Thmanyah Serif Display",Georgia,'Times New Roman',serif}
+    #raqeem-record-page .rq-record-section{border:1px solid #b18d69;background:#e5d6bd;border-radius:9px;overflow:hidden;scroll-margin:90px}
+    #raqeem-record-page .rq-record-section[open]{background:#fbf8f2}
+    #raqeem-record-page .rq-record-section summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 18px;color:#714b38;font-weight:700;cursor:pointer;list-style:none}
     #raqeem-record-page .rq-record-section summary::-webkit-details-marker{display:none}
-    #raqeem-record-page .rq-record-section summary::after{content:'＋';font-weight:400;margin-right:auto}
+    #raqeem-record-page .rq-record-section summary::after{content:'＋';font-weight:700;color:#7d352f;margin-right:auto}
     #raqeem-record-page .rq-record-section[open] summary::after{content:'−'}
-    #raqeem-record-page .rq-record-count{font-size:12px;font-weight:400;color:#776a60;white-space:nowrap}
-    #raqeem-record-page .rq-record-section[open] summary{border-bottom:1px solid #e4dcd0}
+    #raqeem-record-page .rq-record-count{font-size:12px;font-weight:500;color:#8f6a22;white-space:nowrap}
+    #raqeem-record-page .rq-record-section[open] summary{border-bottom:1px solid #b18d69;background:#f7f2e7}
     #raqeem-record-page .rq-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;padding:4px 18px 18px}
-    #raqeem-record-page .rq-record-pair{min-width:0;padding:12px 0;border-bottom:1px solid #eee6dc}
-    #raqeem-record-page .rq-record-pair dt{color:#665d54;font-size:13px;font-weight:600;line-height:1.65}
-    #raqeem-record-page .rq-record-pair dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8}
+    #raqeem-record-page .rq-record-pair{min-width:0;padding:12px 0;border-bottom:1px solid #e5d6bd}
+    #raqeem-record-page .rq-record-pair dt{color:#4a6274;font-size:13px;font-weight:500;line-height:1.65}
+    #raqeem-record-page .rq-record-pair dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;font-weight:400;line-height:1.8;color:#714b38}
     #raqeem-record-page .rq-record-pair.rq-wide{grid-column:1/-1}
-    #raqeem-record-page .rq-record-empty{padding:13px 18px;color:#746a60;font-size:14px;margin:0}
+    #raqeem-record-page .rq-record-empty{padding:13px 18px;color:#714b38;font-size:14px;margin:0}
     #raqeem-record-page .rq-record-aside{min-width:0;position:sticky;top:100px;border:1px solid #d5c9b7;background:#f1e9dc;padding:14px;border-radius:9px}
     #raqeem-record-page .rq-record-figure{display:grid;place-items:center;background:#e7dfd3;min-height:270px;border-radius:5px;overflow:hidden}
     #raqeem-record-page .rq-record-main-image{max-width:100%;width:100%;height:auto;max-height:480px;object-fit:contain;display:block}

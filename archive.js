@@ -57,6 +57,8 @@ function detectRegionKey(record){
   if (/جنوب|عسير|الباحة|جازان|نجران|أبها/.test(text)) return 'southern';
   return '';
 }
+  return '';
+}
 
 function getAdminRegionLabel(record){
   const val = clean(record?.catalog_data?.context?.administrative_region_city);

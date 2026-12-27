@@ -1,3 +1,6 @@
+تفضلي يا رؤيا، هذا هو ملف **`archive.js`** كاملاً مدمجاً بشاشة التعريف الخاصة بمجموعة **الأستاذة منيرة السناني** وزر **«الدخول لاستعراض صور المقتنيات»**، مع الحفاظ على جميع الفلاتر (`الفئة`، `المنطقة الإدارية`، `نوع القطعة`) والبحث والبطاقات الرباعية:
+
+```javascript
 const canvasEl = document.querySelector('canvas');
 if (canvasEl) {
   const ctx = canvasEl.getContext('2d');
@@ -42,6 +45,7 @@ let authPanel, authMessage, authForm, authMode = 'login', toolbar;
 let archiveView = null, archiveReturnFocus = null;
 let pieceQuery = '', selectedCategories = new Set(), selectedRegions = new Set(), selectedTypes = new Set();
 let cachedPieces = [], cachedMedia = new Map(), cachedRenderId = 0;
+let collectionIntroPassed = false;
 
 function detectRegionKey(record){
   const saved = record?.catalog_data?.region_theme;
@@ -60,6 +64,71 @@ function getAdminRegionLabel(record){
   if (val) return val;
   const key = detectRegionKey(record);
   return RAQEEM_REGION_THEMES[key]?.label || '';
+}
+
+function isMuniraCollection(group){
+  const text = `${group?.title || ''} ${group?.owner || ''}`;
+  return /منيرة\s*السناني/.test(text);
+}
+
+function removeCollectionIntro(){
+  $('#rq-collection-intro')?.remove();
+  $('#rq-archive-shell')?.classList.remove('is-intro-only');
+}
+
+function ensureCollectionIntro(group){
+  removeCollectionIntro();
+  if (!group || !isMuniraCollection(group)) return;
+
+  const shell = $('#rq-archive-shell');
+  const card = el('section');
+  card.id = 'rq-collection-intro';
+  card.className = 'rq-collection-intro';
+
+  const eyebrow = el('div', 'ملف تعريفي بالمجموعة');
+  eyebrow.className = 'rq-intro-eyebrow';
+  card.append(
+    eyebrow,
+    el('h3', group.title || 'مجموعة منيرة السناني'),
+    el('p', group.notes || 'مجموعة أزياء خاصة تُوثَّق ضمن أرشيف «رَقيم»؛ وسيُستكمل فيها ذكر عدد القطع ونشأة المجموعة بعد فرزها وتوثيقها.')
+  );
+
+  const meta = el('div');
+  meta.className = 'rq-collection-meta';
+  if (group.owner) meta.append(el('span', 'صاحبة المجموعة: ' + group.owner));
+  if (group.short_code) meta.append(el('span', 'الرمز: ' + group.short_code));
+  meta.append(el('span', 'عدد القطع المسجّلة: ' + cachedPieces.length));
+  card.append(meta);
+
+  const actions = el('div');
+  actions.className = 'rq-collection-actions';
+
+  if (!collectionIntroPassed) {
+    actions.append(action('الدخول لاستعراض صور المقتنيات ←', () => {
+      collectionIntroPassed = true;
+      removeCollectionIntro();
+      renderFilteredPieces();
+    }));
+  } else {
+    const backToIntroBtn = action('العودة إلى الصفحة التعريفية', () => {
+      collectionIntroPassed = false;
+      ensureCollectionIntro(group);
+    });
+    backToIntroBtn.className = 'ghost';
+    actions.append(backToIntroBtn);
+  }
+
+  const editGroupBtn = action('تعديل بيانات المجموعة', () => openForm(group));
+  editGroupBtn.className = 'ghost';
+  actions.append(editGroupBtn);
+  card.append(actions);
+
+  if (shell) {
+    shell.before(card);
+    shell.classList.toggle('is-intro-only', !collectionIntroPassed);
+  } else {
+    $('#list').before(card);
+  }
 }
 
 function installStyles(){
@@ -87,6 +156,17 @@ function installStyles(){
     #fields .raqeem-field textarea{min-height:78px}
     #fields .raqeem-field-wide{grid-column:1/-1}
     #fields .raqeem-fields-hint{font-size:12px;color:#6d5849;margin-top:8px}
+    /* بطاقة تعريفية داخل المجموعة */
+    .rq-collection-intro{background:#fbf8f2;border:1px solid #b18d69;border-radius:10px;padding:24px;margin:0 0 18px}
+    .rq-collection-intro .rq-intro-eyebrow{font-size:12px;font-weight:500;color:#8f6a22;margin:0 0 6px}
+    .rq-collection-intro h3{margin:0 0 8px;color:#714b38;font-size:24px}
+    .rq-collection-intro p{margin:0 0 14px;color:#6d5849;line-height:1.85;max-width:780px}
+    .rq-collection-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .rq-collection-meta span{background:#f7f2e7;border:1px solid #d5c9b7;border-radius:999px;padding:4px 12px;font-size:13px;color:#4a6274}
+    .rq-collection-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    #rq-archive-shell.is-intro-only .rq-browse-main > .rq-piece-filter,
+    #rq-archive-shell.is-intro-only #list,
+    #rq-archive-shell.is-intro-only #rq-facets-aside{display:none}
     /* هيكل الاستعراض والبحث: عمود الفلاتر الأيمن + الشبكة اليسرى */
     .rq-archive-shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
     .rq-facets-aside{background:#fbf8f2;border:1px solid #b18d69;border-radius:8px;overflow:hidden;position:sticky;top:18px}
@@ -216,7 +296,7 @@ async function applyUser(next){
   user=next||null;
   authPanel.hidden=Boolean(user);toolbar.hidden=!user;
   $('#raqeem-user-email').textContent=user?.email||'';
-  if(!user){closeArchiveRecord();active=null;browsingAll=false;editing=null;resetFilters();$('#list').replaceChildren();unwrapArchiveShell();return;}
+  if(!user){closeArchiveRecord();active=null;browsingAll=false;collectionIntroPassed=false;editing=null;resetFilters();removeCollectionIntro();$('#list').replaceChildren();unwrapArchiveShell();return;}
   try{await render()}catch(err){$('#list').textContent='تعذر جلب بيانات الأرشيف: '+displayMessage(err);}
 }
 async function loadSupabase(){
@@ -330,8 +410,12 @@ async function saveForm(ev){
     const isPiece = Boolean(active || (editing && editing.collection_id));
     if(!isPiece){
       const payload={name:title,owner_name:clean(form.get('owner'))||null,description:clean(form.get('notes'))||null};
-      if(editing)assertOk(await client.from('archive_collections').update(payload).eq('id',editing.id).select('id').single());
-      else assertOk(await client.from('archive_collections').insert({...payload,short_code:slugCode()}).select('id').single());
+      if(editing){
+        const updated = assertOk(await client.from('archive_collections').update(payload).eq('id',editing.id).select('id,name,short_code,description,owner_name,created_at').single());
+        if(active?.id === editing.id) active = normalizeCollection(updated);
+      }else{
+        assertOk(await client.from('archive_collections').insert({...payload,short_code:slugCode()}).select('id').single());
+      }
     }else{
       const metadata=collectCatalogData(form,editing);
       const number=clean(form.get('number'))||null;
@@ -522,7 +606,8 @@ function renderFacets(){
   const aside = $('#rq-facets-aside');
   if (!aside) return;
   aside.replaceChildren();
-  aside.append(el('div', 'الفئات والتصفية')); aside.firstChild.className = 'rq-facets-head';
+  const head = el('div', 'الفئات والتصفية'); head.className = 'rq-facets-head';
+  aside.append(head);
   const categories = ['نسائي', 'رجالي', 'أطفال'];
   const regions = [...new Set(cachedPieces.map(getAdminRegionLabel).filter(Boolean))].sort();
   const types = [...new Set(cachedPieces.map(r => clean(r.catalog_data?.identity?.object_type)).filter(Boolean))].sort();
@@ -619,6 +704,8 @@ async function render(){
   $('#list').replaceChildren();
   $('#list').classList.toggle('raqeem-grid', showingPieces);
   if(!showingPieces){
+    collectionIntroPassed = false;
+    removeCollectionIntro();
     unwrapArchiveShell();
     resetFilters();
     if(!rows.length){
@@ -629,7 +716,7 @@ async function render(){
       const card=el('article');card.append(el('h3',row.title));
       for(const [k,label] of groupFields.slice(1))if(row[k])card.append(el('p',label+' — '+row[k]));
       const actions=el('div');actions.className='actions';
-      actions.append(action('فتح المجموعة',()=>{active=row;browsingAll=false;resetFilters();render().catch(showRenderError)}));
+      actions.append(action('فتح المجموعة',()=>{active=row;browsingAll=false;collectionIntroPassed=false;resetFilters();render().catch(showRenderError)}));
       const edit=action('تعديل المجموعة',()=>openForm(row));edit.className='ghost';actions.append(edit);card.append(actions);$('#list').append(card);
     }
     return;
@@ -638,6 +725,12 @@ async function render(){
   cachedMedia = await listMediaForItems(rows.map(x=>x.id));
   cachedRenderId = renderId;
   ensureArchiveShell();
+  if(group){
+    ensureCollectionIntro(group);
+  }else{
+    collectionIntroPassed = false;
+    removeCollectionIntro();
+  }
   await renderFilteredPieces();
 }
 function showRenderError(err){$('#list').textContent='تعذّر تحميل الأرشيف: '+displayMessage(err);}
@@ -666,8 +759,8 @@ async function backup(){
 }
 async function boot(){
   installStyles();installAuth();
-  $('#back').onclick=()=>{active=null;browsingAll=false;resetFilters();render().catch(showRenderError)};
-  $('#browseAll').onclick=()=>{active=null;browsingAll=true;resetFilters();render().catch(showRenderError)};
+  $('#back').onclick=()=>{active=null;browsingAll=false;collectionIntroPassed=false;resetFilters();removeCollectionIntro();render().catch(showRenderError)};
+  $('#browseAll').onclick=()=>{active=null;browsingAll=true;collectionIntroPassed=false;resetFilters();removeCollectionIntro();render().catch(showRenderError)};
   $('#add').onclick=()=>openForm(null);
   $('#cancel').onclick=()=>$('dialog').close();
   ($('dialog').querySelector('form')||$('form'))?.addEventListener('submit',saveForm);
@@ -685,3 +778,5 @@ async function boot(){
   }catch(err){showSetup('تعذر الاتصال بـSupabase: '+displayMessage(err)+'\nتحققي من عنوان المشروع واتصال الإنترنت.');}
 }
 boot().catch(err=>{console.error('Raqeem startup error:',err);alert('تعذّر بدء رَقيم: '+displayMessage(err));});
+
+```

@@ -21,6 +21,13 @@ for(let j=0;j<65;j++)for(let i=0;i<99;i++){
 const RAQEEM_SUPABASE_URL = 'https://yaenncwqjcrayiiefcxi.supabase.co';
 const RAQEEM_PUBLISHABLE_KEY = 'sb_publishable_trfCXquk1bdQK3VWLJ0j6A_80nnLRCd';
 const RAQEEM_BUCKET = 'raqeem-private';
+const RAQEEM_REGION_THEMES = {
+  central: { label: 'المنطقة الوسطى', bg: '#f6f1e6', border: '#b18d69', accent: '#714b38' },
+  western: { label: 'المنطقة الغربية', bg: '#f8efe9', border: '#b98b78', accent: '#7d352f' },
+  eastern: { label: 'المنطقة الشرقية', bg: '#edf3f5', border: '#7b97a8', accent: '#4a6274' },
+  northern: { label: 'المنطقة الشمالية', bg: '#f1f4ed', border: '#8c9c7d', accent: '#536445' },
+  southern: { label: 'المنطقة الجنوبية', bg: '#faf3e4', border: '#c5a45c', accent: '#8f6a22' }
+};
 const RAQEEM_CATALOG_SPEC = {"title":"رَقيم | بطاقة توثيق المقتنى الأرشيفية","version":2,"basis":"حقول أرشيفية منتقاة من النموذج الثاني (التوثيق الميداني) في ملف النماذج الثلاثة؛ لا تُنقل قوائم تقييم القطع والتصوير والقياس أو المتابعة الميدانية إلى بطاقة الأرشيف.","sections":[{"code":"identity","title":"التعريف والتصنيف","fields":[{"key":"local_name","label":"الاسم المحلي أو الشعبي","type":"text"},{"key":"object_type","label":"نوع القطعة","type":"text"},{"key":"category","label":"الفئة أو التصنيف","type":"text"},{"key":"parts_count","label":"عدد الأجزاء","type":"number"},{"key":"parts_description","label":"وصف الأجزاء المرتبطة","type":"textarea"},{"key":"related_objects","label":"قطع أو مواد أرشيفية مرتبطة","type":"text"}]},{"code":"provenance","title":"المصدر والمعلومات التاريخية","fields":[{"key":"acquisition_source","label":"مصدر القطعة أو الاقتناء (إن عُرف)","type":"text"},{"key":"acquisition_method","label":"طريقة الاقتناء","type":"select","choices":["","شراء","إهداء","إرث","إعارة","غير معروف","أخرى"]},{"key":"historical_period","label":"الفترة التاريخية","type":"text"},{"key":"approximate_date","label":"التاريخ التقريبي للقطعة","type":"text"},{"key":"information_source","label":"مصدر المعلومات التاريخية","type":"text"},{"key":"certainty","label":"درجة التأكد من المعلومات","type":"select","choices":["","مؤكد","مرجح","غير مؤكد","مجهول"]}]},{"code":"context","title":"السياق الثقافي والاجتماعي","fields":[{"key":"cultural_region","label":"المنطقة الثقافية","type":"text"},{"key":"administrative_region_city","label":"المنطقة الإدارية أو المدينة","type":"text"},{"key":"use_or_occasion","label":"الاستخدام أو المناسبة","type":"text"},{"key":"age_or_social_group","label":"الفئة العمرية أو الاجتماعية (إذا ثبتت)","type":"text"},{"key":"wearing_method","label":"طريقة الارتداء","type":"textarea"},{"key":"cultural_significance","label":"الدلالة الثقافية والاجتماعية (موثقة)","type":"textarea"},{"key":"item_story","label":"قصة القطعة أو خلفيتها المصرح بها","type":"textarea"}]},{"code":"physical","title":"الوصف المادي والتقني","fields":[{"key":"objective_description","label":"وصف موضوعي للقطعة","type":"textarea"},{"key":"primary_material","label":"الخامة الأساسية","type":"text"},{"key":"secondary_materials","label":"الخامات الثانوية","type":"text"},{"key":"colors","label":"الألوان","type":"text"},{"key":"construction_or_sewing","label":"تقنية البناء أو الخياطة","type":"text"},{"key":"embroidery_or_decoration","label":"التطريز أو الزخرفة","type":"text"},{"key":"stitches_or_decorative_elements","label":"الغرز أو العناصر الزخرفية","type":"text"},{"key":"marks_or_patterns","label":"النقوش أو العلامات","type":"text"},{"key":"distinctive_features","label":"السمات المميزة","type":"textarea"}]},{"code":"dimensions","title":"القياسات بالسنتيمتر","fields":[{"key":"length","label":"الطول","type":"number"},{"key":"width","label":"العرض","type":"number"},{"key":"chest_width","label":"عرض الصدر","type":"number"},{"key":"shoulder_width","label":"عرض الكتف","type":"number"},{"key":"sleeve_length","label":"طول الكم","type":"number"},{"key":"sleeve_width","label":"عرض الكم","type":"number"},{"key":"hem_width","label":"عرض الأسفل","type":"number"},{"key":"additional_measurement","label":"قياس إضافي (مع ذكر وحدته)","type":"text"}]},{"code":"condition","title":"الحالة المادية للقطعة","fields":[{"key":"overall_condition","label":"تقدير الحالة العامة","type":"select","choices":["","مستقرة","جيدة","متوسطة","ضعيفة","حرجة"]},{"key":"condition_description","label":"وصف حالة القطعة","type":"textarea"},{"key":"damage_manifestations","label":"مظاهر التلف الظاهرة (إن وجدت)","type":"textarea"},{"key":"previous_repairs","label":"إصلاحات سابقة معروفة (إن وجدت)","type":"textarea"}]},{"code":"rights","title":"نسبة الملكية وحقوق العرض","fields":[{"key":"ownership_attribution","label":"صيغة نسبة القطعة أو المجموعة لصاحبها","type":"text"},{"key":"image_rights","label":"نسبة حقوق صور القطعة","type":"text"},{"key":"citation_text","label":"صيغة الاستشهاد المقترحة","type":"textarea"},{"key":"use_restrictions","label":"شروط استخدام الصور والمعلومات المصرّح بها","type":"textarea"}]}]};
 
 const $ = selector => document.querySelector(selector);
@@ -37,6 +44,19 @@ const pieceFields = [['title','اسم القطعة'], ['number','الرقم ال
 let client = null, user = null, active = null, editing = null, renderedVersion = 0;
 let authPanel, authMessage, authForm, authMode = 'login', toolbar;
 let archiveView = null, archiveReturnFocus = null;
+let pieceQuery = '', pieceRegionFilter = '', cachedPieces = [], cachedMedia = new Map(), cachedRenderId = 0;
+
+function detectRegionKey(record){
+  const saved = record?.catalog_data?.region_theme;
+  if (saved && RAQEEM_REGION_THEMES[saved]) return saved;
+  const text = String(record?.catalog_data?.context?.cultural_region || '').trim();
+  if (/وسط|نجد|الرياض|القصيم|حائل/.test(text)) return 'central';
+  if (/غرب|حجاز|مكة|جدة|المدينة|الطائف/.test(text)) return 'western';
+  if (/شرق|الأحساء|الدمام|الخبر|القطيف/.test(text)) return 'eastern';
+  if (/شمال|تبوك|الجوف|الحدود/.test(text)) return 'northern';
+  if (/جنوب|عسير|الباحة|جازان|نجران|أبها/.test(text)) return 'southern';
+  return '';
+}
 
 function installStyles(){
   const css = document.createElement('style');
@@ -66,6 +86,24 @@ function installStyles(){
     #fields .raqeem-field-wide{grid-column:1/-1}
     #fields .raqeem-fields-hint{font-size:12px;color:#65605f;margin-top:8px}
     #list img{max-width:100%;max-height:280px;object-fit:contain}
+    /* شريط البحث والفلترة بالمنطقة داخل المجموعة */
+    .rq-piece-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;padding:12px;background:#fbf8f2;border:1px solid #d5c9b7;border-radius:8px}
+    .rq-piece-filter input,.rq-piece-filter select{flex:1 1 200px;min-width:180px;padding:9px 12px;border:1px solid #b18d69;border-radius:6px;background:#fff;color:#714b38;font:inherit}
+    .rq-piece-filter .rq-filter-count{font-size:13px;color:#8f6a22;font-weight:500;white-space:nowrap}
+    /* شبكة عرض المقتنيات داخل المجموعة (بطاقات فاتحة + ألوان المناطق الخمس) */
+    #records #list.raqeem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+    #records #list.raqeem-grid>article{display:flex;flex-direction:column;padding:12px;background:var(--rq-card-bg,#fbf8f2);border:1px solid var(--rq-card-border,#d5c9b7);border-top:4px solid var(--rq-card-accent,#b18d69);border-radius:6px;overflow:hidden}
+    #records #list.raqeem-grid>article img{order:-1;width:100%;height:240px;max-width:none;max-height:none;object-fit:contain;background:#f7f2e7;border:1px solid #e5d6bd;border-radius:4px;margin:0 0 12px;padding:8px}
+    #records #list.raqeem-grid>article .rq-grid-placeholder{display:grid;place-items:center;width:100%;height:240px;margin-bottom:12px;background:#f7f2e7;border:1px solid #e5d6bd;border-radius:4px;color:#714b38;font-size:13px}
+    #records #list.raqeem-grid>article h3{margin:0 0 6px;font-size:16px;line-height:1.45;color:var(--rq-card-accent,#714b38);text-align:center}
+    #records #list.raqeem-grid>article p{margin:0;font-size:13px;color:#4a6274;text-align:center}
+    #records #list.raqeem-grid>article p:not(.rq-grid-code):not(.rq-grid-region){display:none}
+    #records #list.raqeem-grid>article .rq-grid-region{margin-top:4px;color:#8f6a22;font-weight:500}
+    #records #list.raqeem-grid>article .actions{margin-top:auto;padding-top:12px;justify-content:center}
+    #records #list.raqeem-grid>article .actions button{padding:7px 11px;font-size:12px}
+    @media(max-width:1100px){#records #list.raqeem-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:820px){#records #list.raqeem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){#records #list.raqeem-grid{grid-template-columns:1fr}}
     /* رَقيم v3: شاشة مستقلة لقراءة بطاقة المقتنى، دون تغيير الهوية النهائية */
     #raqeem-record-page{position:fixed;inset:0;z-index:5000;overflow-y:auto;background:#f8f5ec;color:#352e27;direction:rtl;overscroll-behavior:contain}
     #raqeem-record-page *{box-sizing:border-box}
@@ -127,7 +165,7 @@ function installAuth(){
   const emailLabel = el('label','البريد الإلكتروني'); const email = el('input'); email.type='email'; email.required=true; email.autocomplete='email'; email.id='raqeem-email'; emailLabel.append(email);
   const passLabel = el('label','كلمة المرور'); const pass = el('input'); pass.type='password'; pass.required=true; pass.minLength=6; pass.autocomplete='current-password'; pass.id='raqeem-password'; passLabel.append(pass);
   const submit = el('button','دخول'); submit.type='submit'; submit.id='raqeem-login-submit';
-  const switcher = action('إنشاء حساب جديد',()=>{authMode=authMode==='login'?'signup':'login';submit.textContent=authMode==='login'?'دخول':'إنشاء الحساب';switcher.textContent=authMode==='login'?'إنشاء حساب جديد':'العودة لتسجيل الدخول';authMessage.textContent='';}); switcher.className='link';switcher.hidden=true; // التسجيل العام مُعطّل؛ إنشاء الحسابات يتم بإشراف الإدارة.
+  const switcher = action('إنشاء حساب جديد',()=>{authMode=authMode==='login'?'signup':'login';submit.textContent=authMode==='login'?'دخول':'إنشاء الحساب';switcher.textContent=authMode==='login'?'إنشاء حساب جديد':'العودة لتسجيل الدخول';authMessage.textContent='';}); switcher.className='link';switcher.hidden=true;
   authForm.append(emailLabel,passLabel,submit,switcher); panel.append(authForm); authMessage=el('p'); authMessage.className='message';authMessage.setAttribute('role','status');panel.append(authMessage);authPanel.append(panel);document.body.append(authPanel);
   toolbar=el('div'); toolbar.id='raqeem-toolbar'; toolbar.hidden=true;
   const emailText=el('span');emailText.id='raqeem-user-email';
@@ -159,16 +197,14 @@ async function applyUser(next){
   user=next||null;
   authPanel.hidden=Boolean(user);toolbar.hidden=!user;
   $('#raqeem-user-email').textContent=user?.email||'';
-  if(!user){closeArchiveRecord();active=null;editing=null;$('#list').replaceChildren();return;}
+  if(!user){closeArchiveRecord();active=null;editing=null;pieceQuery='';pieceRegionFilter='';$('#list').replaceChildren();removePieceFilterBar();return;}
   try{await render()}catch(err){$('#list').textContent='تعذر جلب بيانات الأرشيف: '+displayMessage(err);}
 }
 async function loadSupabase(){
-  // Dynamic ESM import keeps compatibility with an existing <script src="archive.js" defer>.
   const sdk=await import('https://esm.sh/@supabase/supabase-js@2');
   return sdk.createClient(RAQEEM_SUPABASE_URL, RAQEEM_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 }
 
-// Normalize the user's original UI fields to the SQL tables created in Supabase.
 function normalizeCollection(row){return {...row,title:row.name,owner:row.owner_name||'',notes:row.description||''};}
 function normalizePiece(row){return {...row,title:row.item_name||'',number:row.accession_number||''};}
 async function getCollections(){return (assertOk(await client.from('archive_collections').select('id,name,short_code,description,owner_name,created_at').order('created_at',{ascending:false}))||[]).map(normalizeCollection)}
@@ -200,6 +236,15 @@ function addCatalogFields(record){
   if(record && Number(record.form_version||1)<2){
     const legacy=el('p','تنبيه: هذه القطعة لها نموذج ميداني قديم محفوظ احتياطيًا في قاعدة البيانات، لكنه لا يظهر هنا ولا يُنشر. عَبّئي بطاقة الأرشيف الجديدة بصورة مستقلة.');legacy.className='raqeem-fields-hint';$('#fields').append(legacy);
   }
+  const regionCard=el('details');regionCard.open=true;
+  regionCard.append(el('summary','لون البطاقة حسب المنطقة (المناطق الخمس)'));
+  const rgrid=el('div');rgrid.className='raqeem-form-grid';
+  const rWrap=el('label','اختيار لون البطاقة');
+  const rSelect=el('select');rSelect.name='region_theme';
+  rSelect.append(new Option('تلقائي / افتراضي',''));
+  for(const [k,cfg] of Object.entries(RAQEEM_REGION_THEMES))rSelect.append(new Option(cfg.label,k));
+  rSelect.value=record?.catalog_data?.region_theme || '';
+  rWrap.append(rSelect);rgrid.append(rWrap);regionCard.append(rgrid);$('#fields').append(regionCard);
   for(const sec of RAQEEM_CATALOG_SPEC.sections){
     const details=el('details');details.append(el('summary',sec.title));
     const grid=el('div');grid.className='raqeem-form-grid';
@@ -223,8 +268,9 @@ function readCatalogField(form,field,section){
   return raw;
 }
 function collectCatalogData(form,record){
-  // لا نمزج حقول نماذج العمل الميداني القديمة في سجل الأرشيف الجديد.
   const data=structuredClone(record?.catalog_data||{});
+  const selectedTheme=String(clean(form.get('region_theme'))||'');
+  data.region_theme = RAQEEM_REGION_THEMES[selectedTheme] ? selectedTheme : null;
   for(const sec of RAQEEM_CATALOG_SPEC.sections){
     data[sec.code] ||= {};
     for(const f of sec.fields)data[sec.code][f.key]=readCatalogField(form,f,sec.code);
@@ -275,7 +321,6 @@ async function saveForm(ev){
       if(!['private','needs_confirmation','research_restricted','public'].includes(visibility))throw Error('مستوى الإتاحة غير صالح.');
       const payload={collection_id:active.id,item_name:title,accession_number:number,
         catalog_data:metadata,form_version:2,catalog_status:status,publication_level:visibility};
-      // حقل form_data القديم يبقى محفوظًا دون تعديل أو نشر لاسترجاع بيانات النسخة السابقة عند الحاجة.
       let id;
       if(editing){assertOk(await client.from('archive_items').update(payload).eq('id',editing.id).select('id').single());id=editing.id;}
       else{id=assertOk(await client.from('archive_items').insert(payload).select('id').single()).id;}
@@ -320,10 +365,11 @@ async function showArchiveRecord(record){
   const title=el('h1',record.title);title.id='raqeem-record-title';intro.append(title);
   const meta=el('div');meta.className='rq-record-meta';
   const data=record.catalog_data||{};
+  const regionTheme=RAQEEM_REGION_THEMES[detectRegionKey(record)];
   const summary=[
     ['الرقم الأرشيفي',record.number],
+    ['المنطقة',regionTheme?.label || data.context?.cultural_region],
     ['النوع',data.identity?.object_type],
-    ['المنطقة',data.context?.cultural_region],
     ['الخامة',data.physical?.primary_material],
     ['حالة البطاقة',record.catalog_status==='complete'?'مكتملة':'تحتاج استكمال']
   ];
@@ -405,33 +451,135 @@ async function showArchiveRecord(record){
   }catch(err){if(archiveView===page){figure.replaceChildren(el('p','تعذّر جلب الصور: '+displayMessage(err)));}}
 }
 
+function removePieceFilterBar(){
+  $('#rq-piece-filter')?.remove();
+}
+function ensurePieceFilterBar(){
+  let bar = $('#rq-piece-filter');
+  if (!bar) {
+    bar = el('div');
+    bar.id = 'rq-piece-filter';
+    bar.className = 'rq-piece-filter';
+    const search = el('input');
+    search.type = 'search';
+    search.placeholder = 'ابحثي باسم القطعة أو الرقم أو المنطقة...';
+    search.value = pieceQuery;
+    const region = el('select');
+    region.append(new Option('كل المناطق الخمس', ''));
+    for (const [k, cfg] of Object.entries(RAQEEM_REGION_THEMES)) region.append(new Option(cfg.label, k));
+    region.value = pieceRegionFilter;
+    const count = el('span');
+    count.id = 'rq-filter-count';
+    count.className = 'rq-filter-count';
+    search.oninput = () => { pieceQuery = search.value; renderFilteredPieces(); };
+    region.onchange = () => { pieceRegionFilter = region.value; renderFilteredPieces(); };
+    bar.append(search, region, count);
+    $('#list').before(bar);
+  } else {
+    bar.querySelector('input').value = pieceQuery;
+    bar.querySelector('select').value = pieceRegionFilter;
+  }
+}
+
+function matchesPieceFilter(row){
+  const regionKey = detectRegionKey(row);
+  if (pieceRegionFilter && regionKey !== pieceRegionFilter) return false;
+  const q = clean(pieceQuery).toLowerCase();
+  if (!q) return true;
+  const meta = row.catalog_data || {};
+  const haystack = [
+    row.title,
+    row.number,
+    RAQEEM_REGION_THEMES[regionKey]?.label,
+    meta.context?.cultural_region,
+    meta.context?.administrative_region_city,
+    meta.identity?.local_name,
+    meta.identity?.object_type,
+    meta.physical?.primary_material
+  ].filter(Boolean).join(' ').toLowerCase();
+  return haystack.includes(q);
+}
+
+async function renderFilteredPieces(){
+  const renderId = cachedRenderId;
+  const filtered = cachedPieces.filter(matchesPieceFilter);
+  const countEl = $('#rq-filter-count');
+  if (countEl) countEl.textContent = `${filtered.length} من ${cachedPieces.length} قطعة`;
+  $('#list').replaceChildren();
+  if (!filtered.length) {
+    const blank = el('div', 'لا توجد قطع مطابقة للبحث أو المنطقة المحددة.');
+    blank.className = 'blank';
+    $('#list').append(blank);
+    return;
+  }
+  for (const row of filtered) {
+    const card = el('article');
+    const regionKey = detectRegionKey(row);
+    const theme = RAQEEM_REGION_THEMES[regionKey];
+    if (theme) {
+      card.style.setProperty('--rq-card-bg', theme.bg);
+      card.style.setProperty('--rq-card-border', theme.border);
+      card.style.setProperty('--rq-card-accent', theme.accent);
+    }
+    card.append(el('h3', row.title));
+    if (row.number) {
+      const codeLine = el('p', 'الرقم الأرشيفي — ' + row.number);
+      codeLine.className = 'rq-grid-code';
+      card.append(codeLine);
+    }
+    const regionText = theme?.label || row.catalog_data?.context?.cultural_region;
+    if (regionText) {
+      const regionLine = el('p', 'المنطقة — ' + regionText);
+      regionLine.className = 'rq-grid-region';
+      card.append(regionLine);
+    }
+    const photo = cachedMedia.get(row.id);
+    if (photo) {
+      const img = el('img'); img.alt = row.title; img.loading = 'lazy'; card.append(img);
+      const result = await client.storage.from(RAQEEM_BUCKET).createSignedUrl(photo.storage_path, 1800);
+      if (!result.error && result.data?.signedUrl && renderId === cachedRenderId) img.src = result.data.signedUrl;
+    } else {
+      const ph = el('div', 'لا توجد صورة'); ph.className = 'rq-grid-placeholder'; card.prepend(ph);
+    }
+    const actions = el('div'); actions.className = 'actions';
+    actions.append(action('عرض بطاقة المقتنى', () => showArchiveRecord(row).catch(showRenderError)));
+    const edit = action('تعديل القطعة', () => openForm(row)); edit.className = 'ghost'; actions.append(edit);
+    card.append(actions);
+    $('#list').append(card);
+  }
+}
+
 async function render(){
   if(!user)return;const renderId=++renderedVersion,group=active;
   const rows=group?await getPieces(group.id):await getCollections();
   if(renderId!==renderedVersion||active!==group)return;
-  $('#list').replaceChildren();$('#back').hidden=!group;$('#heading').textContent=group?.title||'فهرس المجموعات';
+  $('#list').replaceChildren();
+  $('#list').classList.toggle('raqeem-grid',Boolean(group));
+  $('#back').hidden=!group;$('#heading').textContent=group?.title||'فهرس المجموعات';
   $('#add').textContent=group?'＋ إضافة قطعة':'＋ إضافة مجموعة';
-  if(!rows.length){const blank=el('div',group?'لم تُضف قطع لهذه المجموعة بعد. يمكن توثيقها بعد التصوير.':'لا توجد مجموعات مسجّلة بعد. يمكن إنشاء مجموعة الآن وإضافة قطعها لاحقًا.');blank.className='blank';$('#list').append(blank);return;}
-  const media=group?await listMediaForItems(rows.map(x=>x.id)):new Map();
+  if(!group){
+    removePieceFilterBar();
+    pieceQuery='';pieceRegionFilter='';
+  }
+  if(!rows.length){
+    if(group)removePieceFilterBar();
+    const blank=el('div',group?'لم تُضف قطع لهذه المجموعة بعد. يمكن توثيقها بعد التصوير.':'لا توجد مجموعات مسجّلة بعد. يمكن إنشاء مجموعة الآن وإضافة قطعها لاحقًا.');
+    blank.className='blank';$('#list').append(blank);return;
+  }
+  if(group){
+    cachedPieces = rows;
+    cachedMedia = await listMediaForItems(rows.map(x=>x.id));
+    cachedRenderId = renderId;
+    ensurePieceFilterBar();
+    await renderFilteredPieces();
+    return;
+  }
   for(const row of rows){
     const card=el('article');card.append(el('h3',row.title));
-    if(group){
-      if(row.number)card.append(el('p','الرقم الأرشيفي — '+row.number));
-      const meta=row.catalog_data||{};
-      for(const [s,k,label] of [['identity','object_type','النوع'],['identity','local_name','الاسم المحلي'],['context','cultural_region','المنطقة'],['physical','primary_material','الخامة']])if(meta[s]?.[k])card.append(el('p',label+' — '+meta[s][k]));
-      if(meta.physical?.objective_description)card.append(el('p',meta.physical.objective_description));
-    }else for(const [k,label] of groupFields.slice(1))if(row[k])card.append(el('p',label+' — '+row[k]));
-    if(group){
-      const photo=media.get(row.id);
-      if(photo){const img=el('img');img.alt=row.title;img.loading='lazy';card.append(img);
-        const result=await client.storage.from(RAQEEM_BUCKET).createSignedUrl(photo.storage_path,1800);
-        if(!result.error && result.data?.signedUrl && renderId===renderedVersion)img.src=result.data.signedUrl;
-      }
-    }
+    for(const [k,label] of groupFields.slice(1))if(row[k])card.append(el('p',label+' — '+row[k]));
     const actions=el('div');actions.className='actions';
-    if(!group)actions.append(action('فتح المجموعة',()=>{active=row;render().catch(showRenderError)}));
-    else actions.append(action('عرض بطاقة المقتنى',()=>showArchiveRecord(row).catch(showRenderError)));
-    const edit=action(group?'تعديل القطعة':'تعديل المجموعة',()=>openForm(row));edit.className='ghost';actions.append(edit);card.append(actions);$('#list').append(card);
+    actions.append(action('فتح المجموعة',()=>{active=row;pieceQuery='';pieceRegionFilter='';render().catch(showRenderError)}));
+    const edit=action('تعديل المجموعة',()=>openForm(row));edit.className='ghost';actions.append(edit);card.append(actions);$('#list').append(card);
   }
 }
 function showRenderError(err){$('#list').textContent='تعذّر تحميل الأرشيف: '+displayMessage(err);}
@@ -460,7 +608,7 @@ async function backup(){
 }
 async function boot(){
   installStyles();installAuth();
-  $('#back').onclick=()=>{active=null;render().catch(showRenderError)};
+  $('#back').onclick=()=>{active=null;pieceQuery='';pieceRegionFilter='';render().catch(showRenderError)};
   $('#add').onclick=()=>openForm(null);
   $('#cancel').onclick=()=>$('dialog').close();
   ($('dialog').querySelector('form')||$('form'))?.addEventListener('submit',saveForm);

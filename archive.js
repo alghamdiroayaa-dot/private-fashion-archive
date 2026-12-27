@@ -1,5 +1,4 @@
-تفضلي يا رؤيا، هذا هو ملف **`archive.js`** كاملاً مدمجاً بشاشة التعريف الخاصة بمجموعة **الأستاذة منيرة السناني** وزر **«الدخول لاستعراض صور المقتنيات»**، مع الحفاظ على جميع الفلاتر (`الفئة`، `المنطقة الإدارية`، `نوع القطعة`) والبحث والبطاقات الرباعية:
-
+const canvasEl = document.querySelector('canvas');
 ```javascript
 const canvasEl = document.querySelector('canvas');
 if (canvasEl) {

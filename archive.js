@@ -38,7 +38,7 @@ const allowedPhotos = ['image/jpeg', 'image/png', 'image/webp'];
 const groupFields = [['title','اسم المجموعة'], ['owner','اسم مالك المجموعة'], ['notes','نبذة عن المجموعة']];
 const pieceFields = [['title','اسم القطعة'], ['number','الرقم الأرشيفي']];
 
-let client = null, user = null, active = null, browsingAll = false, editing = null, renderedVersion = 0;
+let client = null, user = null, active = null, browsingAll = false, editing = null, editingPost = null, renderedVersion = 0;
 let authPanel, authMessage, authForm, toolbar, archiveView = null, archiveReturnFocus = null;
 let pieceQuery = '', selectedCategories = new Set(), selectedRegions = new Set(), selectedTypes = new Set();
 let cachedPieces = [], cachedMedia = new Map(), cachedRenderId = 0, collectionIntroPassed = false;
@@ -157,8 +157,9 @@ function showSetup(m){ authPanel.hidden=false; toolbar.hidden=true; authForm.hid
 async function applyUser(next){
   user = next || null; authPanel.hidden = Boolean(user); toolbar.hidden = !user;
   $('#raqeem-user-email').textContent = user?.email || '';
-  if (!user) { active=null; browsingAll=false; collectionIntroPassed=false; editing=null; removeCollectionIntro(); $('#list').replaceChildren(); unwrapArchiveShell(); return; }
+  if (!user) { active=null; browsingAll=false; collectionIntroPassed=false; editing=null; editingPost=null; removeCollectionIntro(); $('#list').replaceChildren(); $('#blogList')?.replaceChildren(); unwrapArchiveShell(); return; }
   await render();
+  await renderBlog();
 }
 async function loadSupabase(){
   const sdk = await import('https://esm.sh/@supabase/supabase-js@2');
@@ -214,7 +215,9 @@ function collectCatalogData(form, record){
   return data;
 }
 function openForm(record){
-  editing = record; $('#fields').replaceChildren(); $('#error').textContent = '';
+  editing = record; editingPost = null; $('#fields').replaceChildren(); $('#error').textContent = '';
+  const formEl = $('dialog').querySelector('form') || $('form');
+  if (formEl) formEl.onsubmit = saveForm;
   const isPiece = Boolean(active || record?.collection_id);
   $('#formTitle').textContent = (record ? 'تعديل ' : 'إضافة ') + (isPiece ? 'قطعة' : 'مجموعة');
   for (const [k,l] of isPiece ? pieceFields : groupFields){
@@ -356,6 +359,115 @@ async function render(){
   if (group) ensureCollectionIntro(group); else { collectionIntroPassed=false; removeCollectionIntro(); }
   await renderFilteredPieces();
 }
+
+async function getBlogPosts() {
+  return assertOk(await client.from('blog_posts').select('*').order('created_at', { ascending: false })) || [];
+}
+async function renderBlog() {
+  const wrap = $('#blogList');
+  if (!wrap || !user) return;
+  let posts = [];
+  try { posts = await getBlogPosts(); } catch (e) { wrap.textContent = 'تأكدي من إنشاء جدول blog_posts في Supabase.'; return; }
+  wrap.replaceChildren();
+  if (!posts.length) {
+    const empty = el('div', 'لا توجد مقالات مضافة بعد.');
+    empty.className = 'blank';
+    wrap.append(empty);
+    return;
+  }
+  for (const post of posts) {
+    const card = el('article');
+    card.className = 'card-soft';
+    if (post.cover_path) {
+      const img = el('img');
+      img.alt = post.title;
+      img.style.width = '100%';
+      img.style.maxHeight = '200px';
+      img.style.objectFit = 'cover';
+      img.style.borderRadius = '6px';
+      const u = await client.storage.from(RAQEEM_BUCKET).createSignedUrl(post.cover_path, 1800);
+      if (!u.error && u.data?.signedUrl) img.src = u.data.signedUrl;
+      card.append(img);
+    }
+    if (post.category) {
+      const cat = el('span', post.category);
+      cat.className = 'blog-meta';
+      card.append(cat);
+    }
+    card.append(el('h3', post.title));
+    if (post.excerpt) card.append(el('p', post.excerpt));
+    const acts = el('div');
+    acts.className = 'actions';
+    acts.append(
+      action('قراءة', () => alert((post.title || '') + '\n\n' + (post.body || post.excerpt || ''))),
+      action('تعديل', () => openBlogForm(post)),
+      action('حذف', async () => {
+        if (!confirm('حذف هذا الموضوع؟')) return;
+        assertOk(await client.from('blog_posts').delete().eq('id', post.id));
+        await renderBlog();
+      })
+    );
+    card.append(acts);
+    wrap.append(card);
+  }
+}
+function openBlogForm(post) {
+  editingPost = post || null; editing = null;
+  $('#fields').replaceChildren();
+  $('#error').textContent = '';
+  $('#formTitle').textContent = editingPost ? 'تعديل موضوع' : 'إضافة موضوع جديد';
+  for (const [k, l, t] of [
+    ['b_title', 'عنوان الموضوع', 'input'],
+    ['b_category', 'التصنيف (مثال: الأرشفة الرقمية)', 'input'],
+    ['b_excerpt', 'نبذة مختصرة', 'textarea'],
+    ['b_body', 'نص الموضوع الكامل', 'textarea']
+  ]) {
+    const lbl = el('label', l);
+    const inp = el(t);
+    inp.name = k;
+    inp.required = k === 'b_title';
+    const map = { b_title: 'title', b_category: 'category', b_excerpt: 'excerpt', b_body: 'body' };
+    inp.value = editingPost?.[map[k]] || '';
+    lbl.append(inp);
+    $('#fields').append(lbl);
+  }
+  const f = el('input');
+  f.type = 'file';
+  f.name = 'b_cover';
+  f.accept = allowedPhotos.join(',');
+  const fl = el('label', 'صورة الموضوع (اختياري)');
+  fl.append(f);
+  $('#fields').append(fl);
+  const formEl = $('dialog').querySelector('form') || $('form');
+  formEl.onsubmit = async ev => {
+    ev.preventDefault();
+    try {
+      const fd = new FormData(ev.target);
+      let coverPath = editingPost?.cover_path || null;
+      const file = fd.get('b_cover');
+      if (file instanceof File && file.size) {
+        const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' })[file.type] || 'jpg';
+        coverPath = `${user.id}/blog/${crypto.randomUUID()}.${ext}`;
+        assertOk(await client.storage.from(RAQEEM_BUCKET).upload(coverPath, file, { contentType: file.type, upsert: false }));
+      }
+      const payload = {
+        title: clean(fd.get('b_title')),
+        category: clean(fd.get('b_category')) || null,
+        excerpt: clean(fd.get('b_excerpt')) || null,
+        body: clean(fd.get('b_body')) || null,
+        cover_path: coverPath
+      };
+      if (editingPost) assertOk(await client.from('blog_posts').update(payload).eq('id', editingPost.id));
+      else assertOk(await client.from('blog_posts').insert(payload));
+      $('dialog').close();
+      await renderBlog();
+    } catch (e) {
+      $('#error').textContent = msg(e);
+    }
+  };
+  $('dialog').showModal();
+}
+
 async function backup(){
   const b=$('#backup'); b.disabled=true;
   try {
@@ -371,8 +483,9 @@ async function boot(){
   $('#back').onclick=()=>{active=null;browsingAll=false;collectionIntroPassed=false;resetFilters();removeCollectionIntro();render();};
   $('#browseAll').onclick=()=>{active=null;browsingAll=true;collectionIntroPassed=false;resetFilters();removeCollectionIntro();render();};
   $('#add').onclick=()=>openForm(null);
+  const addPostBtn = $('#addPost');
+  if (addPostBtn) addPostBtn.onclick = () => openBlogForm(null);
   $('#cancel').onclick=()=>$('dialog').close();
-  ($('dialog').querySelector('form')||$('form'))?.addEventListener('submit',saveForm);
   $('#backup').onclick=backup;
   try {
     client = await loadSupabase();
